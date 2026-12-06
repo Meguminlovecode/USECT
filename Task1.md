@@ -1,0 +1,45 @@
+# TASK 1 — WEB FUNDAMENTALS
+
+Để hoàn thành task này thì mình sẽ dùng OWASP Juice Shop 
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/01b5dd57-562b-42eb-87ab-9e6c505c4324" />
+## A.Hướng dẫn
+1,Trước tiên ta sẽ bắt các request tải trang bằng cách tải lại trang khi đang mở phần Network của DevTools,ta sẽ có kết quả sau
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/4b047ffd-c2b2-405d-8e84-68c8646d3878" />
+Nhìn vào ảnh ta có thể thấy một lần tải trang tạo ra được nhiều request khác nhau,trong đó có các request có type document,css,script,png và jpeg lần lượt là các reqest tải HTML,CSS,JS và ảnh 
+2,Tiếp theo ta sử dụng thao tác tìm kiếm để so sánh request trước và sau request(VD ta gõ chữ Apple)
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/43ee6cb0-5c05-4a4c-955f-da958c7e72fb" />
+Ta thấy ở dòng gần cuối có request `search?q=`,nhấn vào đó
+<img width="366" height="544" alt="image" src="https://github.com/user-attachments/assets/627b8fae-2c53-4ad7-9a74-591b55570f6c" />
+Ở phần header ta có thể thấy Request URL và Request Method lần lượt là địa chỉ đích để nhà mạng gửi request tới và chỉ mục đích của request cho biết muốn làm gì ở request đó
+Ở phần body ta có thể tìm được body,tuy nhiên do method là GET nên body thường để trống do dữ liệu ở URL,body chính là phần nội dung mà ta đã gửi đi từ trình duyệt đến request,sau đó sẽ trả về respone chính là phần dữ liệu server gửi về cho trình duyệt sau khi xử lý xong request
+<img width="367" height="554" alt="image" src="https://github.com/user-attachments/assets/27016d41-e788-4012-9bec-ed0fd883607a" />
+<img width="367" height="554" alt="image" src="https://github.com/user-attachments/assets/33033826-f726-4c5e-a95d-31213bb20ba4" />
+3,Tiếp theo ta sẽ mở Terminal để tra cứu DNS của một trang web bằng nslookup,trang web ta chọn sẽ là docln.com 
+<img width="366" height="169" alt="image" src="https://github.com/user-attachments/assets/a6db0613-655e-41c9-b448-0bb2c2bb3ada" />
+Khi chạy nslookup docln.com, công cụ trả về Name: docln.com,DNS server phản hồi: 127.0.2.2#53 và Address: 184.94.213.212
+Ta thấy lệnh này chỉ đưa ra duy nhất một địa chỉ IPv4 duy nhất vì vậy nên docln đang trỏ tới địa chỉ IPv4 184.94.213.212
+4,Chưa hiểu được
+## B.Các câu hỏi cần trả lời
+### B1. URL, DNS và đường đi tới server
+1,Ta lấy ví dụ với URL này
+<img width="2493" height="241" alt="image" src="https://github.com/user-attachments/assets/971d3445-a225-442b-818b-b1a5a95efe59" />
+Trong đó ta có:
+  -Scheme:http chính là giao thức truyền tải
+  -Host:Là tên miền của máy chủ
+  -Port:Là cổng TCP của máy chủ
+  -Path:Là đường dẫn tới tệp của máy chủ
+  -Query string:Các cặp tham số key/value sau dấu ? và trước dấu # cách nhau bằng & trên URL với tác dụng gửi thêm dữ liệu đầu vào cho trang
+Khi truy cập trang thì các tác dụng của chúng là:
+  -Scheme chính là nơi đọc giao thức để xem sử dụng phương thức truyền tải nào
+  -Host được phân giải DNS để lấy địa chỉ IP của máy chủ
+  -Port là cổng  được trình duyệt kết nối TCP vào
+  -Path và quere string gửi HTTP request,vd GET /path/to/myfile.html?key1=value1&key2=value2 HTTP/1.1
+2,DNS giúp ta giải quyết vấn đề tên miền dễ nhớ sang địa chỉ IP cái mà máy tính có thể hiểu được
+Biết IP adress rồi mà không truy cập vào thì làm sao lấy được nội dung website
+3,Khi mà truy cập 1 URL thì trình duyệt sẽ tách URL ra để tìm địa chỉ đích dựa vào việc phân giải tên miền và lấy địea chỉ IP đồng thời là xác định cổng để kết nối.Tiếp theo là trình duyệt mở kết nối TCP tới IP:port đích.Sau khi kết nối sẵn sàng thì trình duyệt sẽ gửi request qua để cho máy chủ xử lý,sau khi xử lý xong thì máy chủ trả về response
+DNS tham gia vào bước tách URL ra và lấy tên miền để phân giải thành IP
+Nếu mà nhập trực tiếp IP thì chúng ta sẽ không cần phân giải tên miền 
+4,Domain(tên miền) là tên dạng chữ cho con người dễ nhớ trỏ lới IP qua DNS
+IP là địa chỉ định danh máy chủ trên mạng 
+Port là số của cổng phân biệt các tiến trình dịch vụ trên IP
+Lý do cho việc sử dụng địa chỉ IP để nhập thay vì nhập domain có thể ko ra trang web là vì địa chỉ IP đó có thể dùng cho nhiều website khác nhau,từ đó dẫn tới việc có thể bị chặn hoặc lạc vào 1 web khác
