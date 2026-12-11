@@ -38,8 +38,15 @@ Ta thấy lệnh này chỉ đưa ra duy nhất một địa chỉ IPv4 duy nh�
 
 4,Ta nhìn vào phần netword và lấy HTTP request của `search?q=`.Khi ta gõ một từ khóa trong câu tìm kiems thì đường dẫn sẽ thay đổi và `search?q=` thành `search?q=tukhoa`
 
-Sau khi nhập từ khóa vào trong ô tìm kiếm thì web sẽ tiếp nhận chuỗi tuwff khóa và thêm nó vào đằng sau query string của URL và gọi API bằng phương thức GET
+Trường họp không có từ khóa thì sẽ khởi tạo giá trị mặc định của trang chủ
 
+Sau khi nhập từ khóa vào trong ô tìm kiếm thì web sẽ tiếp nhận chuỗi từ khóa và thêm nó vào đằng sau query string của URL và gọi API bằng phương thức GET
+
+Tiếp theo là phân giải tên miền qua DNS và sau đó mã hóa gói tin qua giao thức HTTPS rồi sau đó truyền qua Internet,được reverse proxy tiếp nhận và gửi cho backend tương ứng,backend sẽ yiếp nhận request tại endpoint `/rest/products/search` và trích xuất giá trị của tham số q từ URL rồi chuyển câu lệnh truy vấn với giá trị q qua cho database,database sau khi nhận sẽ lục tìm trong kho dữ liệu trả về bản ghi khớp cho backend cuối cùng backend đóng gói lại thành file json rồi gửi về cho trình duyệt.Đây cũng có một thao tác có thể bị các hacker lợi dụng để thwucj hiện SQLi.
+
+Trong câu truy vấn cơ sở dữ liệu giá trị q được ghép vào điều kiện lọc (như mệnh đề WHERE ... LIKE '%q%' trong SQL) để tìm các sản phẩm có tên hoặc mô tả khớp với từ khóa. Khi q rỗng, điều kiện khớp toàn bộ nên cơ sở dữ liệu trả về tất cả sản phẩm.Đây cũng là lý do trong kiểm thử bảo mật, tham số q đi thẳng vào truy vấn DB thường là điểm kiểm tra lỗi SQL Injection
+
+Trên giao diện hiển thị sau khi backend đóng gói danh sách sản phẩm thành JSON và trả về, trình duyệt dùng kết quả này để vẽ danh sách sản phẩm lên màn hình. Đồng thời, giá trị từ khóa q cũng thường được frontend hiển thị lại ngay trên tiêu đề kết quả để người dùng biết mình đang tìm gì
 
 ## B.Các câu hỏi cần trả lời
 
