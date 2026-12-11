@@ -116,4 +116,27 @@ Ba header thực tế ở phần Request headers
 
 Các header không có ':' ở đầu dòng đều là các header thực tế
 
-2,
+2,Query string là dữ liệu gắn trực tiếp vào cuối đường dẫn URL sau dấu ?,còn Request body là dữ liệu nằm bên trong phần thân của gói tin HTTP, tách biệt hoàn toàn với URL và header
+
+Method request của query string là GET còn của Request body là POST,PUT và PATCH
+
+Dung lượng của request body rất lớn,có thể chứa được các file và ảnh,không bị lộ thông tin còn query string thì ngược lại
+
+Với độ bảo mật và dung lượng lớn thì request body được dùng cho thao tác đăng nhập khi có thể chuyển thoonmg tin đăng nhập thành file json và dùng method POST để lưu trữ vào database
+
+Còn với thao tác tìm kiếm thì ta sẽ dùng query string bởi vì các từ khóa tìm kiếm không phải là thông tin nhạy cảm thậm chí cần các thông tin đấy lộ ra để chúng ta dễ dàng làm việc với trình duyệtkhi giúp người dùng dễ dàng sao chép và chia sẻ
+
+3,Ta có ba status code phổ biến mà ta đã cố tình tạo ra trên juice shop
+  -200 OK:Khi này server đang muốn thông báo là đã nhận được request HTTP,hiểu và xử lý sau đó phản hồi file json trong respone body
+
+  <img width="359" height="542" alt="image" src="https://github.com/user-attachments/assets/c78365b5-514c-42c9-8587-fa34b1b1f49e" />
+
+  -304 Not Modified:Nói chung là nó giống với 200 OK nhưng để tiết kiệm bộ nhớ do tìm kiếm lại thì server không gửi lại phần body mà chỉ gửi lại phần header.Để ép cho trường hợp 200 OK chạy ra từ 304 Modified thì ta phải tickvào Disable case và f5 lại trang
+
+  <img width="359" height="542" alt="image" src="https://github.com/user-attachments/assets/5480aa4f-d0d7-45fe-8b96-ff00bc93ddc8" />
+
+  -404 Not Found:Đây có lẽ là status code quen thuộc nhất vì ai cũng từng gặp,xảy ra khi không có tài nguyên hay dữ liệu khớp với thông tin mà bạn gửi qua
+
+  <img width="1920" height="1048" alt="image" src="https://github.com/user-attachments/assets/1c45be4b-18bb-4450-95df-e2909169b5a0" />
+
+Khi nhận được 200 OK thì ta chưa thể chứng minh là nghiệp vụ thành công vì nó chỉ cho ta biết rằng là server đã nhận được hiểu và xử lý request mà ta gửi tới nhưng nghiệp vụ của ta vẫn lỗi.Lấy ví dụ dễ hiểu là khi đăng nhập sai mật khẩu thì nó sẽ báo lỗi là sai mật khẩu nhưng vẫn cho ra 200 OK do trong xử có điều kiện trả về khi sai mật khẩu là in ra dòng đó và sẽ đưa lại cho mình respone body tương ứng.Vì vậy, để chứng minh một hành động nghiệp vụ thành công, ngoài status code 200, bạn bắt buộc phải kiểm tra nội dung Response Body và xác minh sự thay đổi trạng thái thực tế của hệ thống
