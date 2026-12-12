@@ -140,3 +140,40 @@ Còn với thao tác tìm kiếm thì ta sẽ dùng query string bởi vì các 
   <img width="1920" height="1048" alt="image" src="https://github.com/user-attachments/assets/1c45be4b-18bb-4450-95df-e2909169b5a0" />
 
 Khi nhận được 200 OK thì ta chưa thể chứng minh là nghiệp vụ thành công vì nó chỉ cho ta biết rằng là server đã nhận được hiểu và xử lý request mà ta gửi tới nhưng nghiệp vụ của ta vẫn lỗi.Lấy ví dụ dễ hiểu là khi đăng nhập sai mật khẩu thì nó sẽ báo lỗi là sai mật khẩu nhưng vẫn cho ra 200 OK do trong xử có điều kiện trả về khi sai mật khẩu là in ra dòng đó và sẽ đưa lại cho mình respone body tương ứng.Vì vậy, để chứng minh một hành động nghiệp vụ thành công, ngoài status code 200, bạn bắt buộc phải kiểm tra nội dung Response Body và xác minh sự thay đổi trạng thái thực tế của hệ thống
+
+4,Sau khi nhận respone thì trang sẽ xử lý theo 3 kịch bản.Đầu tiên là tải lại toàn bộ trang,thương gặp ở các web truyền thống khi server trả về 200 OK và trả về toàn bộ trang HTML,dấu hiệu nhận biết chính là trang sẽ mất một khoảng thời gian lâu hơn để xử lý sau đó trang sẽ chớp trắng một cái rồi mwosi hiện frondend.Kịch bản 2 là chuyển hướng sang trang khác,server trả về địa chỉ mới và trình duyệt tự động gửi request GET sang trang đích,thương thấy ở các trang đăng nhaap khi đăng nhập thành công,dấu hiệu nhạn biết thường là URL đã bị thay đổi và method GET cho URL mới này.Kịch bản 3 là tải lại 1 phần,giống như web juice shop thì nó sẽ trả về 304 not modified và tải lại 1 phần frondend (vd khi nhập apple thì trình duyệt chỉ sửa lại phần sản phẩm để hiện các sản phẩm chứa từ khóa apple)dấu hiệu là trang không chớp hay nháy chỉ thay đổi một phần nội dung.
+
+5,Khi trình duyệt tải một trang web, ba thành phần này phối hợp theo đúng thứ tự: HTML-CSS-JS.
+
+HTML quy định trang web có những thành phần gì (tiêu đề, đoạn văn, nút bấm, ô tìm kiếm, bảng biểu, thẻ ảnh). Khi nhận được mã HTML, trình duyệt đọc và dựng thành cây DOM để quản lý toàn bộ các phần tử trên trang.
+
+CSS quy định các phần tử HTML trông như thế nào và nằm ở đâu (màu sắc, phông chữ, kích thước, khoảng cách, chia cột, hiển thị trên màn hình máy tính hay điện thoại). Trình duyệt kết hợp cây CSS với cây DOM để tính toán bố cục và vẽ giao diện hoàn chỉnh lên màn hình.
+
+JavaScript làm cho trang web "sống" và tương tác được (xử lý khi ta bấm nút, gõ vào ô tìm kiếm, kiểm tra dữ liệu form, thay đổi nội dung trực tiếp trên DOM). Với các ứng dụng hiện đại, JavaScript còn gửi các request ngầm (Fetch/XHR) lên máy chủ để lấy dữ liệu JSON rồi tự vẽ danh sách sản phẩm hoặc kết quả lên giao diện.
+
+Khi nhập một URL vào và enter thì thứ đầu tiên hiện lên chính là cái khung và các tệp tĩnh ở trong HTML,khi ta lướt xuống thì nó sẽ tải thêm các ảnh hoặc các biểu tượng từ đó phát sinh ra thêm request,bản thân CSS cũng có thể phát sinh thêm nếu nó chứa các background img hay các phông chữ.Sau khi các tệp JS được tải xong thì nó có thể gọi API để lấy dữ liệu động và lấy thông tin thêm từ backend từ đó sinh ra thêm nhiều request
+
+6,Các giao thức HTTP có bản chất là không lưu trạng thái vì vậy các request mới sẽ bị coi như một người lạ hoàn toàn,để nối các request của một người dùng lại với nhau thì secsion(luuw ở máy chủ) và cookie(lưu ở trình duyệt) phối hợp theo cơ chế cấp thẻ định danh.Session là vùng lưu trữ dữ liệu phiên làm việc nằm trên máy chủ (chứa thông tin như user_id, quyền hạn, giỏ hàng...). Mỗi phiên được gắn một mã định danh ngẫu nhiên, duy nhất gọi là Session ID.Cookie là mẩu dữ liệu nhỏ lưu trên trình duyệt của người dùng, thường dùng để giữ chính cái Session ID đó 
+
+Sau khi đăng nhập, máy chủ tạo Session lưu dữ liệu phiên và cấp Session ID về trình duyệt qua response header Set-Cookie (có thể kèm thuộc tính bảo mật/vòng đời như HttpOnly, Secure...), trình duyệt lưu lại dưới dạng Cookie và tự động đính kèm các cặp tên=giá_trị vào request header Cookie ở mọi yêu cầu sau để máy chủ nhận diện người dùng mà không cần đăng nhập lại — vì vậy nếu kẻ tấn công đánh cắp được session_id, chúng có thể giả mạo phiên đăng nhập mà không cần mật khẩu
+### B3. Flow và source → sink
+
+1,Với thao tác tìm kiếm,từ khóa người dùng nhập nằm ở phần Query string trên URL của HTTP GET request,VD từ khóa apple thì `search?q=` sẽ thành `search?q=apple`
+
+Web server nhận request và chuyển tới đúng hàm/endpoint xử lý tìm kiếm sau đó đọc và giải mã giá trị của tham số q từ URL.Chuẩn hóa chuỗi, kiểm tra độ dài hoặc lọc ký tự đầu vào.Ghép giá trị q vào câu lệnh truy vấn (ví dụ SQL WHERE name LIKE '%apple%') để tìm các sản phẩm phù hợp.Nhận danh sách bản ghi từ DB, chuyển thành định dạng chuẩn như JSON, gắn status code (ví dụ 200 OK) cùng các response header rồi gửi trả về trình duyệt.
+
+2,Source là nơi dữ liệu không đáng tin cậy do người dùng kiểm soát bắt đầu đi vào ứng dụng và ở flow trên thì source là cái ô input hoặc giá trị q 
+
+Tiếp theo là sink,sink là nơi dữ liệu đó được đem ra sử dụng để thực hiện một hành động,nơi dữ lieeuj có thể được truy vấn hoặc hiển thị
+
+Với sink dùng để truy vấn,tại đây dữ liệu được đưa vào một câu lệnh SQL truy vấn và nếu như backend nối trực tiếp dữ liệu vào thì sẽ có thể gây ra lỗi SQLi nếu ta cố tình muốn xâm nhập
+
+<img width="1920" height="1003" alt="image" src="https://github.com/user-attachments/assets/985df822-01aa-432f-861c-51ea80611b35" />
+
+Với sink dùng để hiển thị,thì dữ liệu sẽ tác động vào file HTML bên trong.Nếu người dùng nhập một đoạn mã HTML/JavaScript vào ô tìm kiếm và giao diện chèn thẳng chuỗi đó vào HTML mà không mã hóa, trình duyệt sẽ hiểu nhầm dữ liệu là mã lệnh và thực thi nó,đây chính là lỗ hổng XSS
+
+<img width="1920" height="1003" alt="image" src="https://github.com/user-attachments/assets/fe52803f-0e27-46ac-8d8b-8ca8075d8be6" />
+<img width="1920" height="1003" alt="image" src="https://github.com/user-attachments/assets/2ab6d585-8e11-4936-bf40-b252559dc9d3" />
+
+
+3,Không thể mặc định là an toàn.DB chỉ là nơi lưu trữ,cơ sở dữ liệu lưu nguyên trạng chuỗi ký tự được gửi vào (kể cả thẻ <script> hay mã HTML độc hại) chứ không biết ngữ cảnh hiển thị sau này của chuỗi đó.Dữ liệu trong DB vẫn có thể xuất phát từ người dùng hoặc bên ngoài. Nếu tin tưởng mù quáng dữ liệu đọc ra từ DB và nhúng thẳng vào HTML, ứng dụng sẽ dính lỗ hổng Stored XSS.Một chuỗi ký tự hoàn toàn bình thường khi lưu trong DB hoặc trả về trong JSON, nhưng khi đặt vào nội dung thẻ HTML, thuộc tính thẻ, hay bên trong khối <script> lại có thể bị trình duyệt hiểu nhầm thành mã thực thi. Vì vậy, dữ liệu luôn phải được mã hóa đầu ra phù hợp ngay tại bước render HTML
