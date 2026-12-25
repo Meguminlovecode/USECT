@@ -60,21 +60,28 @@ Trình duyệt ↔ Ứng dụng web: kết nối qua mạng bằng giao thức H
 | `GET` | `/api/admin/orders` | Xem toàn bộ đơn hàng của mọi người dùng (hỗ trợ `?status=`) | Chỉ Admin |
 | `PATCH` | `/api/admin/orders/:id` | Cập nhật trạng thái đơn hàng (hủy đơn sẽ tự hoàn lại tồn kho) | Chỉ Admin |
 
-4,Hệ thống gồm 6 bảng dữ liệu trong data/shop.db:
+4,File data/shop.db có 6 bảng:
 
-Người dùng (users): id, name, email (duy nhất), password_hash (băm scrypt), role (user | admin), created_at.
+users: tài khoản người dùng (tên, email, mật khẩu đã băm, quyền user/admin).
 
-Phiên đăng nhập (sessions): token (khóa chính), user_id, expires_at, created_at.
+sessions: lưu token phiên đăng nhập của từng user_id (nhờ vậy tắt mở lại server không bị đăng xuất).
 
-Sản phẩm (products): id, name, category, description, price, stock, image_url, is_hidden, created_at, updated_at.
+products: danh sách sản phẩm (tên, giá, tồn kho, trạng thái ẩn/hiện).
 
-Giỏ hàng (cart_items): id, user_id, product_id, quantity (ràng buộc UNIQUE(user_id, product_id)).
+cart_items: giỏ hàng của từng user_id gắn với product_id.
 
-Đơn hàng (orders): id, user_id, total_amount, status (pending | confirmed | shipping | completed | cancelled), shipping_name, shipping_phone, shipping_address, note, created_at.
+orders: thông tin đơn hàng (người đặt user_id, địa chỉ nhận, tổng tiền, trạng thái).
 
-Chi tiết đơn hàng (order_items): id, order_id, product_id, product_name, unit_price, quantity, line_total.
+order_items: từng món trong đơn hàng (order_id), lưu cứng tên và giá lúc mua để sau này Admin có sửa giá hay xóa sản phẩm thì đơn cũ vẫn không bị sai.
 
-Các nhóm dữ liệu liên hệ với nhau bằng khóa ngoại
+Dữ liệu riêng của từng người: tài khoản, phiên đăng nhập, giỏ hàng và đơn hàng của người nào thì chỉ người đó xem được (riêng Admin được xem mọi đơn để xử lý). Bảng products là dữ liệu chung cho cả shop.
 
 ### B2. Cấu hình và thông tin nhạy cảm
 
+1,Kết nối DB & API bên ngoài: Web dùng file SQLite cục bộ nên không có username/password DB hay API key dịch vụ ngoài. Chỉ có biến DB_PATH để chỉnh đường dẫn tới file data/shop.db 
+
+Mạng của server: dùng PORT và HOST để chọn cổng và cho phép truy cập LAN
+
+Phiên đăng nhập: Dùng cookie SESSION_COOKIE_NAME; mỗi lần đăng nhập sẽ tự tạo ngẫu nhiên 1 chuỗi token lưu vào bảng sessions 
+
+Mật khẩu người dùng: Trong DB được băm 1 chiều bằng scrypt lưu ở users.password_hash. Riêng 2 tài khoản mẫu phục vụ demo đang được tạo sẵn trong code khởi tạo (src/db.js) và có nút điền nhanh trên trang đăng nhập (public/app.js).
