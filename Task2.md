@@ -2,7 +2,7 @@
 
 ## A. Phạm vi sản phẩm
 
-Đã xây dựng một trang sản phẩm cơ bản đáp ứng được với yêu cầu:
+Đã xây dựng một trang sản phẩm cơ bản đáp ứng được với yêu cầu
 
 ## B. Yêu cầu báo cáo
 
@@ -85,3 +85,60 @@ Mạng của server: dùng PORT và HOST để chọn cổng và cho phép truy 
 Phiên đăng nhập: Dùng cookie SESSION_COOKIE_NAME; mỗi lần đăng nhập sẽ tự tạo ngẫu nhiên 1 chuỗi token lưu vào bảng sessions 
 
 Mật khẩu người dùng: Trong DB được băm 1 chiều bằng scrypt lưu ở users.password_hash. Riêng 2 tài khoản mẫu phục vụ demo đang được tạo sẵn trong code khởi tạo (src/db.js) và có nút điền nhanh trên trang đăng nhập (public/app.js).
+
+2,Nếu mà source bị lộ thì người đọc không thể có mật khẩu DB vì tôi dùng sqlite không dùng pass DB và hệ thống của tôi không dùng những thứ này,nhưng trong trường hợp nó có thì cũng sẽ không lộ vì tôi có thể tạo 1 file .env để chứa những thông tin quan trọng đó và viết file .env vào file .gitignore để khi push lên github sẽ không push cả .env
+
+3,Nếu máy khác trong LAN chỉ vào web bằng trình duyệt,không cần cấu hình DB gì trên máy đó, chỉ mở http://<IP-máy-chủ>:3000.
+
+Nếu secret bị đẩy lên Git thì xóa đi là vẫn chưa đủ vì Git vẫn lưu lại lịch sử commit cũ,thay vì xóa đi thì hãy bỏ secret cũ đi để thay bằng 1 secret mới
+
+### HTTP — theo dõi một request thật
+
+1,Đây là request sau khi đăng nhập của web:
+
+<img width="1920" height="919" alt="image" src="https://github.com/user-attachments/assets/8ec18d43-9536-4f0d-98cd-8464031c9481" />
+
+Ta có:
+
+Request URL http://localhost:3000/api/auth/login
+
+Request method POST
+
+Ba header thực tế: host   localhost:3000
+
+                  content-type   application/json
+
+                  user-agent   Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+
+Body: <img width="356" height="521" alt="image" src="https://github.com/user-attachments/assets/17243ba8-3f4f-4cf2-ac4c-57b6f78249f1" />
+                  
+
+Respone: <img width="356" height="521" alt="image" src="https://github.com/user-attachments/assets/f8c18920-31da-46b9-9bf3-24dd4229d99f" />
+
+2,Dữ liệu cho thao tác đăng nhập là email và mật khẩu nằm trong 2 ô input trên trình duyệt 
+
+Danh sách tài khoản thật nằm trong bảng users của file database data/shop.db
+
+public/app.js (trình duyệt) gom email/mật khẩu gửi POST /api/auth/login lên server
+
+server.js nhận request rồi chuyển vào src/routes/auth.js
+
+src/routes/auth.js đọc JSON qua readJsonBody(), tìm user trong data/shop.db, dùng verifyPassword() (băm scrypt) kiểm tra mật khẩu. Đúng thì tạo 1 token ngẫu nhiên lưu vào bảng sessions
+
+Status: 200 OK (nếu đúng) hoặc 401 Unauthorized (nếu sai)
+
+Header: Set-Cookie: minishop_sid=...; HttpOnly (để trình duyệt tự gắn vé này cho các lần bấm sau) + Cache-Control: no-store
+
+Body: JSON { "user": {...}, "redirectTo": "/" }. Nhận được cái này, public/app.js hiện tên người dùng lên góc phải, đồng bộ giỏ hàng và chuyển URL
+
+3,Đăng nhập đúng thì trả về kq 200 OK,sai mật khẩu thì là 401 Unauthorized,chưa đăng nhập mà mở tài nguyên riêng thì trả về 401 Unauthorized,cuối cùng là gọi đường dẫn không tồn tại là 404 Not Found
+
+Mã HTTP (200,401,404) là tín hiệu kĩ thuật được quốc tế công nhận trong khi thông báo nghiệp vụ được ta viết trong code để cho người dùng hiểu nó vì sao lỗi
+
+Thông báo không làm lộ thông tin mà chỉ cho bieets lỗi
+
+4,Khi đăng nhập sang thì trình duyệt chuyển trang bằng Javascript,dấu hiệu nhận biết chính là status của request login là 200 OK trong khi status của request login khi chuyển trang bằng server redirect thi luôn là 3xx 
+
+### B4. Chạy ứng dụng trên local hoặc trong LAN
+
+1,
