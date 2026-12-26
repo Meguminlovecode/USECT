@@ -141,4 +141,24 @@ Thông báo không làm lộ thông tin mà chỉ cho bieets lỗi
 
 ### B4. Chạy ứng dụng trên local hoặc trong LAN
 
-1,
+1,Địa chỉ HTTP truy cập http://localhost:3000
+
+Trình duyệt: mở trên máy chủ (localhost) 
+Ứng dụng web (server.js): chạy trên máy chủ, lắng nghe tại địa chỉ 0.0.0.0, cổng 3000
+
+Database (data/shop.db): nằm ngay trên ổ đĩa của máy chủ (trong thư mục dự án), không có port mạng riêng
+
+Đường đi: Trình duyệt đến (HTTP cổng 3000) đến Ứng dụng Node.js (0.0.0.0:3000)(đọc/ghi file trực tiếp) đến SQLite (data/shop.db)
+
+2,localhost (tương ứng 127.0.0.1) là địa chỉ trỏ về chính bản thân,chỉ dùng nội bộ trong một máy,gói tin không đi ra ngoài mạng
+  
+IP trong LAN là số nhà của máy đó trong mạng nội bộ, giúp các máy khác tìm thấy và gửi dữ liệu tới được
+
+Nếu mở http://localhost:3000 trên máy B,trình duyệt trên máy B đang tìm ứng dụng trên chính máy B,nó không thể mở được web đang chạy trên máy A, vì localhost của máy B chỉ trỏ vào máy B (sẽ báo lỗi không kết nối được, trừ khi máy B cũng tự chạy một web khác ở cổng 3000). Muốn vào máy A, máy B phải gõ http://<IP-LAN-máy-A>:3000.
+
+3,Server lắng nghe ở 0.0.0.0:3000 (cổng 3000, nhận cả kết nối local lẫn LAN) và ip LAN hiện tại của máy bạn.
+
+Máy khác không vào đc thì ta kiểm tra đầu tiên là xem có chung mạng không,vì đây là kết nối mạng LAN nên cần chung một mạng,nếu ổn rồi thì xem đúng địa chỉ chưa,còn nếu tiếp tục ko vào được thì xem port hoặc xem có bị chặn không.
+
+4,Vì dùng SQLite dạng file (data/shop.db), DB không mở port mạng và không cho kết nối từ máy khác.Chỉ duy nhất ứng dụng web Node.js trên máy chủ thông qua src/db.js để trực tiếp đọc/ghi file DB này. Trình duyệt không bao giờ kết nối thẳng vào DB mà luôn phải đi qua API của server
+
